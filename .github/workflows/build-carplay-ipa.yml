@@ -1,6 +1,8 @@
 name: Build CarPlay IPA
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-26
@@ -22,3 +24,9 @@ jobs:
         with:
           name: Coda-CarPlay-IPA
           path: dist/Coda-CarPlay.ipa
+      - name: Publish IPA to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete carplay-latest --yes --cleanup-tag || true
+          gh release create carplay-latest dist/Coda-CarPlay.ipa --title "Coda CarPlay IPA" --notes "带 CarPlay 场景声明的未签名 IPA，用全权限证书签名后安装。"
